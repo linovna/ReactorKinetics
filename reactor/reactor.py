@@ -13,12 +13,12 @@ class Reactor:
     - les fonctions de visualisation des résultats.
     """
 
-    def __init__(self, method='F_Euler', constants=None):
+    def __init__(self, method='Explicit_Euler', constants=None):
         """
         Initialise un réacteur avec les constantes et la méthode d'intégration souhaitée.
 
         Args:
-            method (str): nom de la méthode d'intégration temporelle ('F_Euler', 'RK4', etc.).
+            method (str): nom de la méthode d'intégration temporelle ('Explicit_Euler', 'RK4', etc.).
             constants (ReactorConstants, optional): constantes physiques utilisées pour la simulation.
         """
         self.constants = constants or ReactorConstants()     # Si aucune constante n'est fournie, utilise les valeurs par défaut
@@ -116,7 +116,7 @@ class Reactor:
         fig, axs = plt.subplots(2, 2, figsize=(14, 10))
 
         # Réactivité
-        axs[0, 0].plot(data["time"], data["rho"], label="Réactivité")
+        axs[0, 0].plot(data["time"], data["rho"]*10e5, label="Réactivité (pcm)")
         axs[0, 0].set_title("Réactivité dans le temps")
         axs[0, 0].set_xlabel("Temps (s)")
         axs[0, 0].set_ylabel("ρ")

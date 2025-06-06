@@ -2,14 +2,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class ReactorMonitoring:
-    def __init__(self, ndg):
+    def __init__(self, nb_groups):
         """
         Initialise les structures de données pour enregistrer l'évolution de l'état du réacteur
         pendant la simulation. Utilise des listes dynamiques pour permettre une accumulation
         continue sur plusieurs appels à `solve()`.
 
         Args:
-            ndg (int): Nombre de groupes de précurseurs de neutrons retardés.
+            nb_groups (int): Nombre de groupes de précurseurs de neutrons retardés.
         """
         self.time = []              # Liste des instants de simulation (s)
         self.power = []             # Puissance neutronique (W)
@@ -19,8 +19,8 @@ class ReactorMonitoring:
         self.alpha_T = []           # Coefficient de réactivité thermique (pcm/°C)
         self.heat_capacity = []     # Capacité thermique du cœur (J/K)
 
-        # Précurseurs : liste de ndg listes, chaque sous-liste contient l'évolution temporelle d'un groupe
-        self.C = [[] for _ in range(ndg)]
+        # Précurseurs : liste de nb_groups listes, chaque sous-liste contient l'évolution temporelle d'un groupe
+        self.C = [[] for _ in range(nb_groups)]
         
     def append(self, state):
         """
@@ -46,7 +46,7 @@ class ReactorMonitoring:
 
         Returns:
             dict: Dictionnaire contenant les tableaux NumPy des variables physiques.
-                'C' est un tableau 2D de forme (ndg, n_steps)
+                'C' est un tableau 2D de forme (nb_groups, n_steps)
         """
         return {
             "time": np.array(self.time),

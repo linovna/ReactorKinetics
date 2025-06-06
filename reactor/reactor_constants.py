@@ -49,7 +49,7 @@ class ReactorConstants:
         self.n_gen_time = float(n_gen_time)
         
         # β total = somme de toutes les fractions de neutrons retardés
-        self.beta = np.sum(self.beta_groups)
+        self.beta_tot = np.sum(self.beta_groups)
 
         # Nombre de groupes de retard = longueur des tableaux β ou λ
-        self.ndg = len(self.lambda_groups)
+        self.nb_groups = len(self.lambda_groups)

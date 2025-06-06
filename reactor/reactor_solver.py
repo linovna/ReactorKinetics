@@ -5,7 +5,7 @@ from reactor.reactor_model import ReactorModel
 from reactor.reactor_state import ReactorState
 from reactor.reactor_monitoring import ReactorMonitoring
 
-from numerical_methods.builder import builder
+from numerical_methods.setup import setup_numerical_solver
 
 
 class ReactorSolver:
@@ -20,30 +20,30 @@ class ReactorSolver:
     Args :
         constants (ReactorConstants, optional) : constantes physiques du modèle.
             Si aucune instance n'est fournie, une instance par défaut est créée.
-        method (str) : nom de la méthode numérique à utiliser (par défaut 'F_Euler').
+        method (str) : nom de la méthode numérique à utiliser (par défaut 'Explicit_Euler').
     """
 
-    def __init__(self, constants=None, method='F_Euler'):
+    def __init__(self, constants=None, method='Explicit_Euler'):
         # Initialisation des constantes si non spécifiées
         self.constants = constants or ReactorConstants()
 
         # Nombre de groupes de neutrons retardés
-        self.ndg = constants.ndg
+        self.nb_groups = constants.nb_groups
 
         # Modèle mathématique à utiliser
         self.model = ReactorModel(constants)
 
         # État initial du système (puissance, température, précurseurs, etc.)
-        self.state = ReactorState(constants.ndg)
+        self.state = ReactorState(constants.nb_groups)
 
         # Monitoring pour enregistrer les données de simulation
-        self.monitoring = ReactorMonitoring(self.state.ndg)
+        self.monitoring = ReactorMonitoring(self.state.nb_groups)
 
         # Initialisation à une puissance nulle (peut être modifiée ensuite)
         self.set_power(0.0)
 
         # Méthode de résolution : Euler explicite ou Runge-Kutta 4
-        self.method = builder(method, lambda vector: self.model.d_by_dt(vector))
+        self.method = setup_numerical_solver(method, lambda vector: self.model.compute_state_derivatives(vector))
 
     # -------------------------------
     # Fonctions de configuration
@@ -85,7 +85,7 @@ class ReactorSolver:
         """
         Force de nouvelles valeurs pour les groupes de précurseurs.
 
-        ATTENTION : le tableau fourni doit avoir la même longueur que self.ndg
+        ATTENTION : le tableau fourni doit avoir la même longueur que self.nb_groups
         """
         if len(precursors) != len(self.state.precursors):
             raise ValueError("Wrong vector length for set_precursors operation.")
@@ -116,24 +116,24 @@ class ReactorSolver:
     # Résolution numérique
     # -------------------------------
 
-    def simulate(self, duration, log_freq, log=True):
+    def simulate(self, duration, time_step, log=True):
         """
         Fait évoluer le système pendant un temps donné (duration), 
         en enregistrant les données à intervalles réguliers.
 
         Args:
             duration (float): durée de simulation (en secondes)
-            log_freq (float): intervalle de temps entre les enregistrements, 
+            time_step (float): pas de temps utilisé pour la résolution numérique et l'enregistrement
                 des valeurs négatives indiquent un enregistrement unique à la fin
             log (bool): active/désactive la journalisation
         """
 
-        t_stop = self.state.get_t() + duration
+        time_stop = self.state.get_t() + duration
 
-        if log_freq <= 0.0:
-            log_freq = t_stop  # un seul point à la fin
+        if time_step <= 0.0:
+            time_step = time_stop  # un seul point à la fin
 
-        while self.state.get_t() <= t_stop:
+        while self.state.get_t() <= time_stop:
 
             if log:
                 # Enregistrement de l'état actuel
@@ -141,7 +141,7 @@ class ReactorSolver:
 
             # Calcul du nouvel état avec la méthode numérique choisie
             new_state = self.method.solve(self.state.vectorise(),
-                                          self.state.get_t() + log_freq)
+                                          self.state.get_t() + time_step)
 
             # Chargement de ce nouvel état
             self.state.load_vector(new_state)

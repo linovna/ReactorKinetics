@@ -12,14 +12,14 @@ class ReactorState:
     Utilise des `np.ndarray` pour les vecteurs de précurseurs et pour les échanges avec les solveurs.
     """
 
-    def __init__(self, ndg):
+    def __init__(self, nb_groups):
         """
         Initialise les variables d'état à des valeurs par défaut.
 
         Args:
-            ndg (int): nombre de groupes de neutrons retardés
+            nb_groups (int): nombre de groupes de neutrons retardés
         """
-        self.ndg = ndg
+        self.nb_groups = nb_groups
 
         # -----------------------
         # Variables physiques
@@ -33,20 +33,20 @@ class ReactorState:
         self.heat_capacity = 0.0      # capacité thermique du système (J/K)
 
         # Vecteur des concentrations de précurseurs (sous forme de np.ndarray)
-        self.precursors = np.zeros(ndg)
+        self.precursors = np.zeros(nb_groups)
 
         # Temps d'évolution (s)
         self.time = 0.0
 
         # Taille totale du vecteur d'état utilisé pour les solveurs
-        self.vectorLen = 7 + ndg
+        self.vectorLen = 7 + nb_groups
 
     def vectorise(self):
         """
         Regroupe l'état complet du système sous forme d'un vecteur NumPy.
 
         Returns:
-            np.ndarray : vecteur d'état de taille ndg + 7
+            np.ndarray : vecteur d'état de taille nb_groups + 7
                          [t, P, ρ, T, D, α_T, C_th, C₁, ..., Cₙ]
         """
         return np.concatenate((

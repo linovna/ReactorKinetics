@@ -18,11 +18,11 @@ class ReactorModel:
         self.constants = constants
         self.beta_groups = constants.beta_groups
         self.lambda_groups = constants.lambda_groups
-        self.beta = constants.beta
-        self.ndg = constants.ndg
+        self.beta_tot = constants.beta_tot
+        self.nb_groups = constants.nb_groups
         self.n_gen_time = constants.n_gen_time
 
-    def d_by_dt(self, vector):
+    def compute_state_derivatives(self, vector):
         """
         Calcule les dérivées temporelles de toutes les variables d'état.
 
@@ -46,7 +46,7 @@ class ReactorModel:
         dt_dt = 1.0
 
         # Calcul vectoriel du terme dP/dt
-        dp_dt_prompt = ((rho - self.beta) / self.n_gen_time) * power
+        dp_dt_prompt = ((rho - self.beta_tot) / self.n_gen_time) * power
         dp_dt_delayed = np.dot(self.lambda_groups, precursors)
         dp_dt = dp_dt_prompt + dp_dt_delayed
 
