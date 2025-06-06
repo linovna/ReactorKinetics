@@ -10,6 +10,8 @@ reactor = Reactor()
 # Initialisation à une puissance donnée
 reactor.configure(power=10e7)
 
+reactor.settle()
+
 # Étape 1 : attendre un régime permanent
 reactor.simulate(duration=30, time_step=0.1)
 
@@ -26,4 +28,4 @@ reactor.configure(rho=0.0)
 reactor.simulate(duration=80, time_step=0.1)
 
 # Tracé des résultats
-reactor.plot_all()
+reactor.plot_overview()
