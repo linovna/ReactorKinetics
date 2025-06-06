@@ -3,9 +3,10 @@ import numpy as np
 from reactor.reactor_constants import ReactorConstants
 from reactor.reactor_model import ReactorModel
 from reactor.reactor_state import ReactorState
+from reactor.reactor_monitoring import ReactorMonitoring
+
 from numerical_methods.builder import builder
 
-from monitoring import Monitoring
 
 class ReactorSolver:
     """
@@ -36,7 +37,7 @@ class ReactorSolver:
         self.state = ReactorState(constants.ndg)
 
         # Monitoring pour enregistrer les données de simulation
-        self.monitoring = Monitoring(self.state.ndg)
+        self.monitoring = ReactorMonitoring(self.state.ndg)
 
         # Initialisation à une puissance nulle (peut être modifiée ensuite)
         self.set_power(0.0)

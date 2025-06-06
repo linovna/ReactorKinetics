@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-class Monitoring:
+class ReactorMonitoring:
     def __init__(self, ndg):
         """
         Initialise les structures de données pour enregistrer l'évolution de l'état du réacteur
@@ -74,7 +74,7 @@ class Monitoring:
 
         # Création de la figure
         plt.figure(figsize=(12, 9))
-        plt.plot(data["T"], values, label=varname)
+        plt.plot(data["time"], values, label=varname)
         plt.xlabel("Temps (s)")
         plt.ylabel(ylabel or varname)
         plt.title(f"Évolution de {ylabel or varname} dans le temps")
@@ -92,8 +92,8 @@ class Monitoring:
         Trace tous les groupes de précurseurs en fonction du temps (échelle log).
         """
         data = self.to_numpy()
-        T = data["T"]
-        C = data["C"]
+        T = data["time"]
+        C = data["precursors"]
 
         plt.figure(figsize=(10, 6))
         for i, c in enumerate(C):
