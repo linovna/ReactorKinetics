@@ -8,10 +8,10 @@ from reactor.reactor import Reactor
 reactor = Reactor()
 
 # Initialisation à une puissance donnée
-reactor.configure(power=1E8)
+reactor.configure(power=1E7)
 
 # Étape 1 : attendre un régime permanent
-reactor.simulate(duration=60, log_freq=0.1)
+reactor.simulate(duration=120, log_freq=0.1)
 
 # Étape 2 : injection de réactivité positive
 reactor.configure(rho=1E-3)
@@ -26,8 +26,4 @@ reactor.configure(rho=0.0)
 reactor.simulate(duration=60, log_freq=0.1)
 
 # Tracé des résultats
-reactor.plot_rho()
-reactor.plot_power()
-reactor.plot_precursors()
-
 reactor.plot_all()

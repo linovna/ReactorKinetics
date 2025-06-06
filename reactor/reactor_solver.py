@@ -4,7 +4,8 @@ from reactor.reactor_constants import ReactorConstants
 from reactor.reactor_model import ReactorModel
 from reactor.reactor_state import ReactorState
 from numerical_methods.builder import builder
-from logger import Logger
+
+from monitoring import Monitoring
 
 class ReactorSolver:
     """
@@ -25,9 +26,6 @@ class ReactorSolver:
         # Initialisation des constantes si non spécifiées
         self.constants = constants or ReactorConstants()
 
-        # Logger pour enregistrer les variables au cours du temps (à des fins de visualisation)
-        self.logger = Logger()
-
         # Nombre de groupes de neutrons retardés
         self.ndg = constants.ndg
 
@@ -37,10 +35,13 @@ class ReactorSolver:
         # État initial du système (puissance, température, précurseurs, etc.)
         self.state = ReactorState(constants.ndg)
 
+        # Monitoring pour enregistrer les données de simulation
+        self.monitoring = Monitoring(self.state.ndg)
+
         # Initialisation à une puissance nulle (peut être modifiée ensuite)
         self.set_power(0.0)
 
-        # Méthode de résolution : Euler explicite
+        # Méthode de résolution : Euler explicite ou Runge-Kutta 4
         self.method = builder(method, lambda vector: self.model.d_by_dt(vector))
 
     # -------------------------------
@@ -114,19 +115,19 @@ class ReactorSolver:
     # Résolution numérique
     # -------------------------------
 
-    def solve(self, t_change, log_freq, log=True):
+    def simulate(self, duration, log_freq, log=True):
         """
-        Fait évoluer le système pendant un temps donné (t_change), 
+        Fait évoluer le système pendant un temps donné (duration), 
         en enregistrant les données à intervalles réguliers.
 
         Args:
-            t_change (float): durée de simulation (en secondes)
+            duration (float): durée de simulation (en secondes)
             log_freq (float): intervalle de temps entre les enregistrements, 
                 des valeurs négatives indiquent un enregistrement unique à la fin
             log (bool): active/désactive la journalisation
         """
 
-        t_stop = self.state.get_t() + t_change
+        t_stop = self.state.get_t() + duration
 
         if log_freq <= 0.0:
             log_freq = t_stop  # un seul point à la fin
@@ -134,16 +135,8 @@ class ReactorSolver:
         while self.state.get_t() <= t_stop:
 
             if log:
-                # Journalisation des variables d'intérêt
-                self.logger.log("power", self.state.get_t(), self.state.power)
-                self.logger.log("rho", self.state.get_t(), self.state.rho)
-                self.logger.log("temperature", self.state.get_t(), self.state.temperature)
-                self.logger.log("demand", self.state.get_t(), self.state.demand)
-                self.logger.log("alpha_t", self.state.get_t(), self.state.alpha_t)
-                self.logger.log("heat_capacity", self.state.get_t(), self.state.heat_capacity)
-
-                for i in range(self.ndg):
-                    self.logger.log(f"precursor{i}", self.state.get_t(), self.state.precursors[i])
+                # Enregistrement de l'état actuel
+                self.monitoring.append(self.state.vectorise())
 
             # Calcul du nouvel état avec la méthode numérique choisie
             new_state = self.method.solve(self.state.vectorise(),
@@ -157,5 +150,8 @@ class ReactorSolver:
         Permet de faire tourner le réacteur à vide pendant un certain temps
         pour atteindre un régime permanent (sans journalisation).
         """
-        self.solve(300, 0, log=False)
+        self.simulate(300, 0, log=False)
         self.state.zero_t()  # remise à zéro du temps
+        
+    def get_monitoring(self):
+        return self.monitoring

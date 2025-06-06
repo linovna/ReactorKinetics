@@ -28,3 +28,5 @@
 # enforce_min_ylim non utilisé
 
 # plot reactivité en pcm dans des 2 affichages différentes
+
+# initialiser le monitoring dans la classe Reactor ? pareil pour reactor_state et reacot_model

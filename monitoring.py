@@ -1,22 +1,108 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
 class Monitoring:
-    def __init__(self, T, P, rho, Temp, demand, alpha_T, Cth, C):
-        """Initialisation des vecteurs pour stocker les résultats de la simulation à chaque pas de temps.
+    def __init__(self, ndg):
+        """
+        Initialise les structures de données pour enregistrer l'évolution de l'état du réacteur
+        pendant la simulation. Utilise des listes dynamiques pour permettre une accumulation
+        continue sur plusieurs appels à `solve()`.
 
         Args:
-            T (ndarray): Vecteur temps.
-            P (ndarray): Vecteur puissance (W).
-            rho (ndarray): Vecteur réactivité instantanée.
-            Temp (ndarray): Vecteur température du cœur (°C).
-            demand (ndarray): Vecteur puissance vapeur demandée.
-            alpha_T (float): Coefficient de réactivité thermique.
-            Cth (float): Capacité thermique.
-            C (ndarray): Vecteur concentrations des groupes de précurseurs. Chaque pas de temps est un vecteur de taille `ndg` stockant les concentrations des précurseurs.
+            ndg (int): Nombre de groupes de précurseurs de neutrons retardés.
         """
-        self.time = T             # Temps (s)
-        self.power = P            # Puissance (W)
-        self.rho = rho            # Réactivité instantanée
-        self.temperature = Temp   # Température du cœur (°C)
-        self.demand = demand      # Puissance vapeur demandée
-        self.alpha_T = alpha_T    # Coeff de réactivité thermique
-        self.heat_capacity = Cth  # Capacité thermique
-        self.C = C                # Concentrations des groupes de précurseurs
+        self.time = []              # Liste des instants de simulation (s)
+        self.power = []             # Puissance neutronique (W)
+        self.rho = []               # Réactivité instantanée
+        self.temperature = []       # Température du cœur (°C)
+        self.demand = []            # Demande de puissance (W)
+        self.alpha_T = []           # Coefficient de réactivité thermique (pcm/°C)
+        self.heat_capacity = []     # Capacité thermique du cœur (J/K)
+
+        # Précurseurs : liste de ndg listes, chaque sous-liste contient l'évolution temporelle d'un groupe
+        self.C = [[] for _ in range(ndg)]
+        
+    def append(self, state):
+        """
+        Ajoute un vecteur d'état du réacteur à l'historique.
+
+        Args:
+            state (np.ndarray): Vecteur d'état complet à un instant t, au format :
+                                [t, P, ρ, T, D, α_T, C_th, C₁, ..., Cₙ]
+        """
+        self.time.append(state[0])
+        self.power.append(state[1])
+        self.rho.append(state[2])
+        self.temperature.append(state[3])
+        self.demand.append(state[4])
+        self.alpha_T.append(state[5])
+        self.heat_capacity.append(state[6])
+        for i in range(len(self.C)):
+            self.C[i].append(state[7 + i])
+            
+    def to_numpy(self):
+        """
+        Convertit toutes les listes en tableaux NumPy pour faciliter l'analyse vectorielle.
+
+        Returns:
+            dict: Dictionnaire contenant les tableaux NumPy des variables physiques.
+                'C' est un tableau 2D de forme (ndg, n_steps)
+        """
+        return {
+            "time": np.array(self.time),
+            "power": np.array(self.power),
+            "rho": np.array(self.rho),
+            "temperature": np.array(self.temperature),
+            "demand": np.array(self.demand),
+            "alpha_T": np.array(self.alpha_T),
+            "heat_capacity": np.array(self.heat_capacity),
+            "precursors": np.array(self.C)
+        }
+        
+    def plot(self, varname, ylabel=None, ylog=False, title=None):
+        """
+        Trace une variable scalaire du réacteur en fonction du temps.
+
+        Args:
+            varname (str): nom de la variable à tracer ("power", "rho", etc.)
+            ylabel (str): nom de l'axe Y (si différent du nom de variable)
+            ylog (bool): affiche l'axe Y en échelle logarithmique
+        """
+        # Récupération des données
+        data = self.to_numpy()
+        values = data[varname]
+
+        # Création de la figure
+        plt.figure(figsize=(12, 9))
+        plt.plot(data["T"], values, label=varname)
+        plt.xlabel("Temps (s)")
+        plt.ylabel(ylabel or varname)
+        plt.title(f"Évolution de {ylabel or varname} dans le temps")
+        
+        # Échelle logarithmique si demandée
+        plt.yscale('log' if ylog else 'linear')
+        
+        plt.legend()
+        plt.grid()
+        plt.tight_layout()
+        plt.show()
+
+    def plot_precursors(self):
+        """
+        Trace tous les groupes de précurseurs en fonction du temps (échelle log).
+        """
+        data = self.to_numpy()
+        T = data["T"]
+        C = data["C"]
+
+        plt.figure(figsize=(10, 6))
+        for i, c in enumerate(C):
+            plt.semilogy(T, c, label=f"Groupe {i+1}")
+
+        plt.xlabel("Temps (s)")
+        plt.ylabel("Nombre de précurseurs")
+        plt.title("Variation du nombre de précurseurs de neutrons retardés en fonction du temps (log)")
+        plt.legend()
+        plt.grid()
+        plt.tight_layout()
+        plt.show()
