@@ -1,5 +1,5 @@
 """Lesson 2 - Reactivity addition with thermal feedback"""
-from reactor.reactor import Reactor
+from reactor_classes.reactor import Reactor
 
 
 core1 = Reactor()  # create a new core

@@ -1,9 +1,9 @@
 import numpy as np
 
-from reactor.reactor_constants import ReactorConstants
-from reactor.reactor_model import ReactorModel
-from reactor.reactor_state import ReactorState
-from reactor.reactor_monitoring import ReactorMonitoring
+from reactor_classes.reactor_constants import ReactorConstants
+from reactor_classes.reactor_model import ReactorModel
+from reactor_classes.reactor_state import ReactorState
+from reactor_classes.reactor_monitoring import ReactorMonitoring
 
 from numerical_methods.setup import setup_numerical_solver
 

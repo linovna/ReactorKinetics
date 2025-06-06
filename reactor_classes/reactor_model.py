@@ -25,6 +25,7 @@ class ReactorModel:
     def compute_state_derivatives(self, vector):
         """
         Calcule les dérivées temporelles de toutes les variables d'état.
+        Si heat_capacity <= 0, on ne calcule pas la variation de température et on ne modélise pas l'effet de rétroaction Doppler.
 
         Args:
             vector (np.ndarray): vecteur d'état [t, P, ρ, T, demande, α_T, C_th, C₁...Cₙ]
@@ -50,7 +51,7 @@ class ReactorModel:
         dp_dt_delayed = np.dot(self.lambda_groups, precursors)
         dp_dt = dp_dt_prompt + dp_dt_delayed
 
-        # Variation de température (feedback thermique simple)
+        # Variation de température : feedback thermique simple, désactivé si heat_capacity <= 0
         if heat_capacity <= 0:
             dtemp_dt = 0.0
         else:

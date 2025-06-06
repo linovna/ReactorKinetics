@@ -15,7 +15,7 @@ class ReactorConstants:
     Ces constantes sont valables pour tous les réacteurs nucléaires à fission thermique.
     """
 
-    # Valeurs EDF :
+    # Valeurs récupérées dans le livre de données physique d'EDF :
     # Liste des fractions de fission β_i (rapport entre les neutrons retardés et la totalité)
     BETA_GROUPS = [0.000167,  # Groupe 1
                    0.001208,  # Groupe 2
@@ -33,10 +33,10 @@ class ReactorConstants:
                      3.2935]  # Groupe 6
 
     # Temps moyen de génération des neutrons (Λ)
-    # -> Valeur donnée par EDF
-    N_GEN_TIME = 19.36e-6
     # -> Valeur adaptée pour mieux visualiser les transitoires, qu'on utilise dans les tests
     N_GEN_TIME = 1E-3
+    # -> Valeur donnée par EDF
+    N_GEN_TIME = 19.36e-6
 
     def __init__(self, beta_groups=BETA_GROUPS, lambda_groups=LAMBDA_GROUPS,
                  n_gen_time=N_GEN_TIME):

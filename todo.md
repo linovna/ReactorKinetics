@@ -17,6 +17,8 @@ initialiser le monitoring dans la classe Reactor ? pareil pour reactor_state et 
 
 fonction plot_all()
 
+Retracer la courbe des temps de doublement
+
 ## Graphs a faire
 
 comparaison des deux méthodes num :

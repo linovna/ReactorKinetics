@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from reactor.reactor import Reactor
+from reactor_classes.reactor import Reactor
 from scipy.stats import pearsonr
 import numpy as np
 
