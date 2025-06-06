@@ -92,9 +92,9 @@ class ReactorSolver:
         
         self.state.precursors = np.array(precursors)
 
-    def set_example_thermal_params(self):
+    def set_default_thermal_params(self):
         """
-        Charge des paramètres thermiques réalistes (exemple pour Sizewell B).
+        Charge des paramètres thermiques réalistes.
 
         Basé sur :
         - Température de 300°C,

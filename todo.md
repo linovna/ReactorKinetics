@@ -15,6 +15,8 @@ unité pour alpha_t ? (pcm/°C ?)
 
 initialiser le monitoring dans la classe Reactor ? pareil pour reactor_state et reacot_model
 
+fonction plot_all()
+
 ## Graphs a faire
 
 comparaison des deux méthodes num :

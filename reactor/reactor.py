@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import numpy as np
 
 from reactor.reactor_solver import ReactorSolver
 from reactor.reactor_constants import ReactorConstants
@@ -48,7 +49,7 @@ class Reactor:
         Tout paramètre non spécifié est laissé inchangé.
 
         Exemple :
-            reactor.configure(power=1e8, rho=1e-3)
+            reactor.configure(power=1e8, rho=10e-5)
         """
         if power is not None:
             self.solver.set_power(power)
@@ -100,7 +101,7 @@ class Reactor:
         """Trace les concentrations des groupes de précurseurs de neutrons retardés."""
         self.solver.monitoring.plot_precursors()
 
-    def plot_all(self):
+    def plot_overview(self):
         """
         Affiche quatre graphes dans une figure unique :
         - réactivité
@@ -113,10 +114,10 @@ class Reactor:
         """
         data = self.solver.monitoring.to_numpy()
         
-        fig, axs = plt.subplots(2, 2, figsize=(14, 10))
+        fig, axs = plt.subplots(2, 2, figsize=(14, 9))
 
         # Réactivité
-        axs[0, 0].plot(data["time"], data["rho"]*10e5, label="Réactivité (pcm)")
+        axs[0, 0].plot(data["time"], data["rho"]*1e5, label="Réactivité (pcm)")
         axs[0, 0].set_title("Réactivité dans le temps")
         axs[0, 0].set_xlabel("Temps (s)")
         axs[0, 0].set_ylabel("ρ")
@@ -148,3 +149,60 @@ class Reactor:
         plt.tight_layout()
             
         plt.show()
+
+    def plot_all(self, lambda_groups=None):
+        """
+        Trace toutes les variables pertinentes enregistrées lors de la simulation,
+        y compris la demande vapeur et le flux neutronique issu des précurseurs.
+
+        Args:
+            lambda_groups (np.ndarray, optional): tableau des constantes λ_i pour chaque groupe.
+                                                Requis pour tracer λ_i * C_i.
+        """
+        data = self.solver.monitoring.to_numpy()
+        T = data["time"]
+
+        # Tracé des variables principales
+        fig, axs = plt.subplots(2, 3, figsize=(15, 9))
+        axs[0, 0].plot(T, data["power"])
+        axs[0, 0].set_title("Puissance")
+        axs[0, 0].set_ylabel("W")
+
+        axs[0, 1].plot(T, data["rho"])
+        axs[0, 1].set_title("Réactivité")
+
+        axs[1, 0].plot(T, data["temperature"])
+        axs[1, 0].set_title("Température (°C)")
+
+        axs[1, 1].plot(T, data["demand"])
+        axs[1, 1].set_title("Demande en vapeur (W)")
+
+        axs[0, 2].plot(T, data["alpha_t"])
+        axs[0, 2].set_title("Coefficient α_T")
+
+        axs[1, 2].plot(T, data["heat_capacity"])
+        axs[1, 2].set_title("Capacité thermique")
+
+        plt.tight_layout()
+        plt.show()
+
+        # Tracé des précurseurs
+        self.plot_precursors()
+
+        # Tracé des flux neutroniques retardés : λ_i * C_i
+        if lambda_groups is not None:
+            delayed_flux = lambda_groups[:, np.newaxis] * data["precursors"]  # shape (nb_groups, n_steps)
+
+            plt.figure(figsize=(10, 6))
+            for i, flux in enumerate(delayed_flux):
+                plt.semilogy(T, flux, label=f"λ × C Groupe {i+1}")
+
+            plt.xlabel("Temps (s)")
+            plt.ylabel("Flux neutronique retardé")
+            plt.title("Flux neutronique issu des précurseurs (λ_i × C_i)")
+            plt.legend()
+            plt.grid()
+            plt.tight_layout()
+            plt.show()
+        else:
+            print("[Info] λ_i non fournis : le flux neutronique retardé n’a pas été tracé.")

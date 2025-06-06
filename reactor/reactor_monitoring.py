@@ -16,7 +16,7 @@ class ReactorMonitoring:
         self.rho = []               # Réactivité instantanée
         self.temperature = []       # Température du cœur (°C)
         self.demand = []            # Demande de puissance (W)
-        self.alpha_T = []           # Coefficient de réactivité thermique (pcm/°C)
+        self.alpha_t = []           # Coefficient de réactivité thermique (pcm/°C)
         self.heat_capacity = []     # Capacité thermique du cœur (J/K)
 
         # Précurseurs : liste de nb_groups listes, chaque sous-liste contient l'évolution temporelle d'un groupe
@@ -25,6 +25,9 @@ class ReactorMonitoring:
     def append(self, state):
         """
         Ajoute un vecteur d'état du réacteur à l'historique.
+        On utilise pas numpy car les array numPy sont de taille fixe, ce qui n'est pas adapté,
+        à une simulation où l'on ne connaît pas à l'avance le nombre d'itérations car on peut la lancer,
+        modifier des paramètres, puis la relancer, etc.
 
         Args:
             state (np.ndarray): Vecteur d'état complet à un instant t, au format :
@@ -35,7 +38,7 @@ class ReactorMonitoring:
         self.rho.append(state[2])
         self.temperature.append(state[3])
         self.demand.append(state[4])
-        self.alpha_T.append(state[5])
+        self.alpha_t.append(state[5])
         self.heat_capacity.append(state[6])
         for i in range(len(self.C)):
             self.C[i].append(state[7 + i])
@@ -54,7 +57,7 @@ class ReactorMonitoring:
             "rho": np.array(self.rho),
             "temperature": np.array(self.temperature),
             "demand": np.array(self.demand),
-            "alpha_T": np.array(self.alpha_T),
+            "alpha_t": np.array(self.alpha_t),
             "heat_capacity": np.array(self.heat_capacity),
             "precursors": np.array(self.C)
         }
