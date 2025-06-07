@@ -37,12 +37,12 @@ core.simulate(duration=200, time_step=0.1)
 # Mesurer le temps écoulé
 sim_time = time.time()
 
-# Tracé des résultats
-core.plot_overview()
-
 # Mesurer le temps d'affichage
 plot_time = time.time()
 
 # Affichage du temps de calcul
 print(f"Temps de calcul : {sim_time - start_time:.2f} secondes")
 print(f"Temps d'affichage : {plot_time - sim_time:.2f} secondes")
+
+# Tracé des résultats
+core.plot_overview()
