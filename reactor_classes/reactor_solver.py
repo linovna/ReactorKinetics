@@ -94,7 +94,7 @@ class ReactorSolver:
         
         self.state.precursors = np.array(precursors)
 
-    def set_default_thermal_params(self):
+    def set_default_params(self):
         """
         Charge des paramètres thermiques réalistes.
 
@@ -103,15 +103,15 @@ class ReactorSolver:
         - Masse équivalente à 334.5 m³ d'eau,
         - Capacité thermique de l'eau à 4.1813 J/g/K,
         - α_T estimé à -2.5e-4,
-        - Puissance demandée de 3500 MW,
+        - Puissance demandée de 3500 MW thermiques,
         - Puissance de départ = demande (équilibre)
         """
 
         self.set_temperature(300.0)
-        self.set_heat_capacity(334.5 * 1E6 * 4.1813)  # J/K
-        self.set_alpha_t(-2.5E-4)
-        self.set_demand(3500.0E6)
-        self.set_power(3500.0E6)
+        self.set_heat_capacity(334.5 * 1e6 * 4.1813)  # J/K
+        self.set_alpha_t(-2.5e-4)
+        self.set_demand(3500.0e6)
+        self.set_power(3500.0e6)
         self.set_rho(0.0)
 
     # -------------------------------

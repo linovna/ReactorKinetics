@@ -116,17 +116,17 @@ class Reactor:
         fig, axs = plt.subplots(2, 2, figsize=(14, 9))
 
         # Réactivité
-        axs[0, 0].plot(data["time"], data["rho"]*1e5, label="Réactivité (pcm)")
+        axs[0, 0].plot(data["time"], data["rho"]*1e5, label="Réactivité")
         axs[0, 0].set_title("Réactivité dans le temps")
         axs[0, 0].set_xlabel("Temps (s)")
-        axs[0, 0].set_ylabel("ρ")
+        axs[0, 0].set_ylabel("ρ (pcm)")
         axs[0, 0].grid()
 
         # Puissance (échelle log)
-        axs[0, 1].semilogy(data["time"], data["power"], label="Puissance")
+        axs[0, 1].semilogy(data["time"], data["power"]*1e-6, label="Puissance")
         axs[0, 1].set_title("Puissance neutronique (log)")
         axs[0, 1].set_xlabel("Temps (s)")
-        axs[0, 1].set_ylabel("Puissance")
+        axs[0, 1].set_ylabel("Puissance (MW)")
         axs[0, 1].grid()
 
         # Température
@@ -139,10 +139,10 @@ class Reactor:
         # Précurseurs
         for i, c_i in enumerate(data["precursors"]):
             axs[1, 1].semilogy(data["time"], c_i, label=f"Groupe {i+1}")
-        axs[1, 1].set_title("Concentrations des précurseurs (log)")
+        axs[1, 1].set_title("Nombre de précurseurs (log)")
         axs[1, 1].set_xlabel("Temps (s)")
-        axs[1, 1].set_ylabel("Concentration")
-        axs[1, 1].legend(position='upper right')
+        axs[1, 1].set_ylabel("Nombre de précurseurs")
+        axs[1, 1].legend(loc='upper right')
         axs[1, 1].grid()
 
         plt.tight_layout()

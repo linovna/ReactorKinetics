@@ -22,7 +22,7 @@ def draw_comparison_graphs(df):
     plt.plot(df["rho_pcm"], df["measured_t_double"], label="Simulation", marker='x')
     plt.xlabel("Réactivité ρ (pcm)")
     plt.ylabel("Temps de doublement neutronique (s)")
-    plt.title(f"Comparaison Simulation vs Données expérimentales\ncoefficient de corrélation de Pearson : {correlation:.7f}")
+    plt.title(f"Comparaison Simulation vs Données expérimentales\nCorrélation Pearson : {correlation:.7f}")
     plt.legend()
     plt.grid(True)
     plt.tight_layout()

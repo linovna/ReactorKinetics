@@ -37,4 +37,4 @@ class ReactorConstants:
         # Nombre de groupes de retard = longueur des tableaux β ou λ
         self.nb_groups = len(self.lambda_groups)
 
-        print(f"Initialisation des constantes du réacteur terminée. β_total = {self.beta_tot*1e5} pcm")
+        #print(f"Initialisation des constantes du réacteur terminée. β_total = {self.beta_tot*1e5} pcm")

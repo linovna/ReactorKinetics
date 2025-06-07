@@ -36,24 +36,24 @@ def run_doubling_test(rho_pcm, expected_double_time, initial_power=1E7, time_ste
 
     # Création et initialisation du réacteur sans effet Doppler
     constants = ReactorConstants(n_gen_time=N_GEN_TIME_EDF)
-    reactor = Reactor(constants=constants)
-    reactor.configure(power=initial_power, rho=0.0)
+    core = Reactor(constants=constants)
+    core.configure(power=initial_power, rho=0.0)
     
     # Mise en régime permanent (précalcule les précurseurs)
     if verbose:
         t0 = t.time()
-        reactor.settle(duration=160)
+        core.settle(duration=160)
         elapsed_time = t.time() - t0
         print(f"✅ Système stabilisé. Temps écoulé : {elapsed_time:.1f} s.")
     else:
-        reactor.settle(duration=160)
+        core.settle(duration=160)
     
     # Injection de la réactivité
-    reactor.configure(rho=rho)
-    reactor.simulate(duration=t_max, time_step=time_step)
+    core.configure(rho=rho)
+    core.simulate(duration=t_max, time_step=time_step)
 
     # Extraction des données
-    data = reactor.monitoring.to_numpy()
+    data = core.monitoring.to_numpy()
     time = data["time"]
     power = data["power"]
 
