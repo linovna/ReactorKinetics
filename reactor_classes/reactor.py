@@ -1,5 +1,4 @@
 import matplotlib.pyplot as plt
-import numpy as np
 
 from reactor_classes.reactor_solver import ReactorSolver
 from reactor_classes.reactor_constants import ReactorConstants

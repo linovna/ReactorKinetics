@@ -1,4 +1,6 @@
 import numpy as np
+import time as time
+from collections import deque
 
 from reactor_classes.reactor_constants import ReactorConstants
 from reactor_classes.reactor_model import ReactorModel
@@ -146,13 +148,75 @@ class ReactorSolver:
             # Chargement de ce nouvel état
             self.state.load_vector(new_state)
 
-    def settle(self):
+    def settle(self, duration=300, verbose=False):
         """
         Permet de faire tourner le réacteur à vide pendant un certain temps
         pour atteindre un régime permanent (sans journalisation).
         """
-        self.simulate(300, 0, log=False)
+        self.simulate(duration, 0, log=False)
         self.state.zero_t()  # remise à zéro du temps
+
+    def settle_dynamic(self, max_duration=500, time_step=0.1, window=10.0, tolerance=0.01):
+        """
+        Simule le réacteur jusqu'à ce que les variables clés soient stables :
+        - puissance,
+        - température,
+        - concentrations de tous les groupes de précurseurs.
         
-    def get_monitoring(self):
-        return self.monitoring
+        Cette méthode ne semble pas être significativement plus rapide que settle(), plus de tests sont nécessaires.
+        Elle permet néanmoins de trouver le temps de stabilisation optimal du réacteur en fonction de la précision souhaitée.
+
+        Args:
+            max_duration (float): durée max de la phase de stabilisation (en secondes).
+            time_step (float): pas de temps (aussi utilisé comme time_step).
+            window (float): taille de la fenêtre glissante pour la stabilité (en secondes).
+            tolerance (float): tolérance relative (%).
+            verbose (bool): affiche les diagnostics.
+        """
+        start_time = time.time()
+        
+        window_size = int(window / time_step)
+
+        buffer_power = deque(maxlen=window_size)
+        buffer_temp = deque(maxlen=window_size)
+        buffer_precursors = [deque(maxlen=window_size) for _ in range(self.state.nb_groups)]
+
+        t = 0.0
+        while t < max_duration:
+            self.simulate(duration=time_step, time_step=time_step)
+            vect = self.state.vectorise()
+
+            power = vect[1]
+            temp = vect[3]
+            heat_capacity = vect[6]
+
+            buffer_power.append(power)
+            if heat_capacity > 0:
+                buffer_temp.append(temp)
+            for i in range(self.state.nb_groups):
+                buffer_precursors[i].append(vect[7 + i])
+
+            t += time_step
+
+            if len(buffer_power) == window_size:
+                # Puissance et température
+                var_power = np.ptp(buffer_power) / np.mean(buffer_power)
+                var_temp = np.ptp(buffer_temp) / np.mean(buffer_temp) if heat_capacity > 0 else 0.0
+
+                # Précurseurs
+                precursor_vars = [
+                    np.ptp(buf) / np.mean(buf) if np.mean(buf) > 0 else 0.0
+                    for buf in buffer_precursors
+                ]
+                max_precursor_var = max(precursor_vars)
+                
+                if var_power < tolerance and var_temp < tolerance and max_precursor_var < tolerance:
+                    elapsed = time.time() - start_time
+                    print(f"✅ Système stabilisé après {t:.1f} s. Temps écoulé : {elapsed:.1f} s.")
+                    break
+        else:
+            print(f"⚠️ Stabilisation non atteinte après {max_duration} s.")
+        
+        # Réinitialisation du temps et du monitoring à zéro pour la suite des simulations
+        self.state.zero_t()
+        self.monitoring = self.monitoring.__class__(self.state.nb_groups)

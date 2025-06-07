@@ -26,8 +26,8 @@ class ReactorConstants:
 
     # Liste des constantes de désintégration λ_i (en s⁻¹) pour chaque groupe de précurseurs
     LAMBDA_GROUPS = [0.0126,  # Groupe 1
-                     0.0308,  # Groupe 2
                      0.1176,  # Groupe 3
+                     0.0308,  # Groupe 2
                      0.3156,  # Groupe 4
                      1.2476,  # Groupe 5
                      3.2935]  # Groupe 6

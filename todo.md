@@ -19,6 +19,8 @@ fonction plot_all()
 
 Retracer la courbe des temps de doublement
 
+demander a gpt d ameliorer le readme
+
 ## Graphs a faire
 
 comparaison des deux méthodes num :

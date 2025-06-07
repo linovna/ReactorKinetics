@@ -1,58 +1,77 @@
+import time as t
+
 from reactor_classes.reactor import Reactor
 
 # Paramètres du test
-initial_power = 1E7  # Puissance de départ
-target_rho = 183.4e-5   # Réactivité injectée
-t_max = 500          # Durée max de simulation
-time_step = 0.1       # Fréquence d’enregistrement
+initial_power = 1e7     # Puissance de départ (en Watts)
+target_rho = 40.2e-5    # Réactivité injectée
+t_max = 300             # Durée max de simulation
+time_step = 0.3         # Fréquence d'enregistrement
+
+## ----------- Simulation du réacteur -----------
+
+start_time = t.time()  # Enregistrement du temps de début
 
 # Crée un réacteur et initialise sa puissance
 reactor = Reactor()
 
 # Configure le réacteur avec la puissance initiale et la réactivité cible
-reactor.configure(power=initial_power, rho=0)
+reactor.configure(power=initial_power, rho=0.0)
 
-# Simule pendant t_max secondes
-reactor.settle()  # Assure que le réacteur est en régime permanent avant de commencer la simulation
-
-reactor.simulate(duration=30, time_step=time_step)
-
-saved_power = reactor.solver.state.power
-saved_time = reactor.solver.state.time
-print(f"saved power : {saved_power}, saved time : {saved_time}")
+# Assure que le réacteur est en régime permanent avant de commencer la simulation
+reactor.settle()  
 
 reactor.configure(rho=target_rho)  # Injecte la réactivité positive
 
+# Simule pendant t_max secondes
 reactor.simulate(duration=t_max, time_step=time_step)
 
-## Recherche du temps de doublement
+sim_duration = t.time() - start_time  # Durée de la simulation
 
-# Données enregistrées
-data = reactor.get_monitoring().to_numpy()
+## ----------- Recherche du temps de doublement -----------
+
+# Données de la simulation
+data = reactor.monitoring.to_numpy()
 time = data["time"]
 power = data["power"]
 
 # Initialisation
-target_power = power[0]
+target_power = 2*power[0]
 saved_time = time[0]
+doublings = 0
+max_doublings = 5
 
-# Boucle pour trouver les temps de doublement successsifs
-i = 0
-doubling_times = time[power >= target_power]  # COMMENT CA FONCTIONNE
-while len(doubling_times) != 0 and i < 5: # peut pas faire plus clean?
-    double_time = doubling_times[0]
-    print(f"⏱ Temps de doublement mesuré pour ρ = {target_rho*1e5:.0f} pcm : {double_time - saved_time} s")
-    #print(f"target power : {target_power:.2f}, double time : {double_time}, saved time : {saved_time}")
-    saved_time = double_time
-    target_power *= 2
-    doubling_times = time[power >= target_power]
-    i += 1
+# Boucle pour détecter les instants où la puissance double successivement
+while doublings <= max_doublings:
+    # Récupération des temps où la puissance est supérieure ou égale à la puissance cible, fonctionne grâce à numpy
+    doubling_candidates = time[power >= target_power]
+    
+    # Si aucun doublement n'est détecté, on sort de la boucle
+    if not len(doubling_candidates):
+        break
+    
+    # On prend le premier instant où la puissance a doublé
+    double_time = doubling_candidates[0]
+    
+    # Calcul du temps écoulé depuis le précédent doublement
+    delta_t = double_time - saved_time
+    
+    # Affichage du temps de doublement pour la réactivité courante
+    print(f"⏱ Temps de doublement mesuré pour ρ = {target_rho*1e5:.1f} pcm à t = {double_time:.1f} s : {delta_t:.3f} s")
 
-if i == 0:
-    print("⚠️ La puissance n’a pas doublé dans le temps imparti.")
+    # Mise à jour des références pour le prochain cycle
+    saved_time = double_time        # Nouveau point de départ temporel
+    target_power *= 2               # Nouvelle puissance cible = double de la précédente
+    doublings += 1                  # Incrément du nombre de doublements détectés
 
-# Tracé des résultats
-# reactor.plot_overview()
+if doublings == 0:
+    print("⚠️ La puissance n'a pas doublé dans le temps imparti.")
+
+treat_time = t.time() - (start_time + sim_duration)  # Temps total de traitement
+
+print(f"✅ Simulation terminée en {sim_duration:.2f} s")
+print(f"⏳ Temps total de traitement : {treat_time:.2f} s")
+
 
 ### Methodologie :
 
