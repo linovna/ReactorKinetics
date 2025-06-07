@@ -4,13 +4,13 @@ import time
 
 from tools.unit_doubling_test import run_doubling_test
 
-def run_batch_doubling_tests(csv_path, output_path="saved_results/results_doubling_tests.csv", time_step=0.1, ignore_first=-1, num_doublings=4):
+def run_batch_doubling_tests(input_path="data/doubling_tests.csv", output_path="saved_results/results_doubling_tests.csv", time_step=0.1, ignore_first=-1, num_doublings=4):
     """
     Lance une série de tests de doublement de puissance à partir d'un fichier CSV,
     compare les résultats simulés aux données attendues, et les enregistre dans un fichier CSV.
 
     Args:
-        csv_path (str): Chemin du fichier CSV contenant les données d'entrée (ρ, t_double).
+        input_path (str): Chemin du fichier CSV contenant les données d'entrée (ρ, t_double).
         output_path (str): Chemin du fichier où sauvegarder les résultats.
         ignore_first (int): Nombre de doublements à ignorer (transitoires, sauts initiaux...).
             Une valeur négative active le choix dynamique en fonction du temps de doublement.
@@ -23,7 +23,7 @@ def run_batch_doubling_tests(csv_path, output_path="saved_results/results_doubli
     start_time = time.time()  # Enregistrement du temps de début
 
     # Ouverture du fichier CSV
-    with open(csv_path, newline='') as csvfile:
+    with open(input_path, newline='') as csvfile:
         reader = csv.DictReader(csvfile)  # Lit chaque ligne comme un dictionnaire
         for row in reader:
             try:

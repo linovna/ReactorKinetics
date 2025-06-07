@@ -13,7 +13,7 @@ class Reactor:
     - les fonctions de visualisation des résultats.
     """
 
-    def __init__(self, method='Explicit_Euler', constants=None):
+    def __init__(self, constants=None, method='Explicit_Euler'):
         """
         Initialise un réacteur avec les constantes et la méthode d'intégration souhaitée.
 
@@ -142,7 +142,7 @@ class Reactor:
         axs[1, 1].set_title("Concentrations des précurseurs (log)")
         axs[1, 1].set_xlabel("Temps (s)")
         axs[1, 1].set_ylabel("Concentration")
-        axs[1, 1].legend()
+        axs[1, 1].legend(position='upper right')
         axs[1, 1].grid()
 
         plt.tight_layout()

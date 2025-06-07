@@ -1,9 +1,6 @@
 
 # Liste des tâches pour ReactorKinetics
 
-utiliser nos valeurs pour les constantes
-renommer n_gen_time, BETA_GROUPS, LAMBDA_GROUPS
-
 rename/remake set_example_thermal_params
 
 refaire la fonction settle pour qu'elle détecte elle meme si on est en régime permanent
@@ -20,6 +17,8 @@ fonction plot_all()
 Retracer la courbe des temps de doublement
 
 demander a gpt d ameliorer le readme
+
+tester runge kutta
 
 ## Graphs a faire
 

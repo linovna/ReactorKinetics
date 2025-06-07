@@ -1,5 +1,7 @@
 import numpy as np
 
+from data.physics_constants import BETA_GROUPS, LAMBDA_GROUPS, N_GEN_TIME_TEST
+
 class ReactorConstants:
     """
     Conteneur des constantes physiques utilisées par le modèle de cinétique ponctuelle.
@@ -15,31 +17,8 @@ class ReactorConstants:
     Ces constantes sont valables pour tous les réacteurs nucléaires à fission thermique.
     """
 
-    # Valeurs récupérées dans le livre de données physique d'EDF :
-    # Liste des fractions de fission β_i (rapport entre les neutrons retardés et la totalité)
-    BETA_GROUPS = [0.000167,  # Groupe 1
-                   0.001208,  # Groupe 2
-                   0.001090,  # Groupe 3
-                   0.002245,  # Groupe 4
-                   0.000795,  # Groupe 5
-                   0.000271]  # Groupe 6
-
-    # Liste des constantes de désintégration λ_i (en s⁻¹) pour chaque groupe de précurseurs
-    LAMBDA_GROUPS = [0.0126,  # Groupe 1
-                     0.1176,  # Groupe 3
-                     0.0308,  # Groupe 2
-                     0.3156,  # Groupe 4
-                     1.2476,  # Groupe 5
-                     3.2935]  # Groupe 6
-
-    # Temps moyen de génération des neutrons (Λ)
-    # -> Valeur adaptée pour mieux visualiser les transitoires, qu'on utilise dans les tests
-    N_GEN_TIME = 1E-3
-    # -> Valeur donnée par EDF
-    N_GEN_TIME = 19.36e-6
-
     def __init__(self, beta_groups=BETA_GROUPS, lambda_groups=LAMBDA_GROUPS,
-                 n_gen_time=N_GEN_TIME):
+                 n_gen_time=N_GEN_TIME_TEST):
         """
         Initialise les constantes physiques, avec possibilité de les redéfinir.
 

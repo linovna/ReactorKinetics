@@ -1,6 +1,9 @@
-from reactor_classes.reactor import Reactor
 import numpy as np
 import time as t
+
+from reactor_classes.reactor import Reactor
+from reactor_classes.reactor_constants import ReactorConstants
+from data.physics_constants import N_GEN_TIME_EDF
 
 def run_doubling_test(rho_pcm, expected_double_time, initial_power=1E7, time_step=0.1,
                       num_doublings=4, ignore_first=0, tolerance=0.05, verbose=False):
@@ -32,7 +35,8 @@ def run_doubling_test(rho_pcm, expected_double_time, initial_power=1E7, time_ste
     t_max = expected_double_time * total_doublings_needed * 1.05
 
     # Création et initialisation du réacteur sans effet Doppler
-    reactor = Reactor()
+    constants = ReactorConstants(n_gen_time=N_GEN_TIME_EDF)
+    reactor = Reactor(constants=constants)
     reactor.configure(power=initial_power, rho=0.0)
     
     # Mise en régime permanent (précalcule les précurseurs)
