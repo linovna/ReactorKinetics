@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def draw_comparison_graphs(df):
+def draw_comparison_doubling_time(df):
     """
     Trace les graphes de comparaison entre les résultats de simulation et les données expérimentales à partir d'un fichier CSV de résultats de tests de doublement.
     

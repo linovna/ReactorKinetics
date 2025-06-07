@@ -45,7 +45,7 @@ Assure-toi d’utiliser **Python 3.8 ou supérieur**.
 │   ├── batch_doubling_tests.py    # Test groupé de doublement de puissance
 │   ├── unit_doubling_test.py      # Test unitaire de doublement de puissance
 │   ├── compare_methods.py         # Compare Euler et Runge-Kutta d'ordre 4
-│   └── draw_comparison.py         # Tracé et comparaison des résultats
+│   └── comparison_doubling.py     # Tracé et comparaison des résultats
 |
 ├── data/                          # Informations externes
 │   ├── doubling_tests.csv         # Résultats attendus pour le test de doublement

@@ -2,7 +2,7 @@ import pandas as pd
 
 from tools.unit_doubling_test import run_doubling_test
 from tools.batch_doubling_tests import run_batch_doubling_tests
-from tools.draw_camparison import draw_comparison_graphs
+from tools.camparison_doubling import draw_comparison_doubling_time
 
 '''
 Le test du temps de doublement neutronique est indispenable pour confronter notre modèle de réacteur à des données expérimentales fiables.
@@ -40,4 +40,4 @@ df = run_batch_doubling_tests("data/doubling_tests.csv", time_step=0.1, ignore_f
 df = pd.read_csv("saved_results/results_doubling_tests_archive.csv")
 
 ### Affichage des résultats et comparaison avec les données expérimentales
-draw_comparison_graphs(df)
+draw_comparison_doubling_time(df)
