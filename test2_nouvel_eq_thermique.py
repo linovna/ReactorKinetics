@@ -1,36 +1,57 @@
+"""Test 2 - Addition de reactivité avec rétroaction thermique
+
+Ce test ajoute un effet de rétroaction thermique pour simuler l'auto-stabilisation
+du cœur après une injection de réactivité.
+
+Contrairement au Test 1, on n'agit pas sur les barres de contrôle après l'injection initiale :
+la stabilisation est assurée par l'effet Doppler (dépendance de la réactivité à la température).
+
+Scénario :
+- On insère une petite quantité de réactivité.
+- La puissance augmente fortement, entraînant une élévation de température.
+- Cette hausse de température génère une contre-réactivité (effet Doppler).
+- Le système se stabilise : la puissance revient à sa valeur initiale, mais la température reste élevée.
+"""
+
 from reactor_classes.reactor import Reactor
 
-"""Test 2 - Addition de reactivité avec rétroaction thermique"""
+# Création d’un cœur de réacteur
+core = Reactor()
 
-core = Reactor()  # create a new core
+# Température initiale du cœur (isotherme) à 300 °C
+core.set_temperature(300.0)
 
-core.set_temperature(300.0)  # set bulk isothermal temperature of 300C
+# Capacité thermique équivalente à un volume d'eau de 334,5 m³ (circuit primaire)
+# Capacité thermique massique de l'eau ≈ 4,1813 J/g/K ; densité ≈ 1 g/cm³
+volume_cm3 = 334.5 * 1e6
+c_eau = 4.1813  # J/g/K
+core.set_heat_capacity(volume_cm3 * c_eau)
 
-"""Approximate the core to a mass of water with volume equal to the volume of
-water in the primary circuit - 334.5 m^3 (1 m^3 = 1E6 cm^3). Specific heat
-capacity of water is 4.1813 J.g^-1.K^-1 @ 100C (this will do) Density of water
-is 1.0 g per cubic cm"""
-core.set_heat_capacity(334.5*1E6*4.1813)
+# Coefficient de rétroaction de température (effet Doppler) [Δρ/ΔT]
+# Valeur typique estimée : -2.5×10⁻⁴ /K
+core.set_alpha_t(-2.5e-4)
 
-"""Not sure what a representative alpha_t would be. Picking -2.5E-4 as a rough
-right-order-of-magnitude value."""
-core.set_alpha_t(-2.5E-4)
+# Puissance demandée par la turbine vapeur (3500 MW)
+core.set_demand(3500.0e6)
 
-core.set_demand(3500.0E6)  # set the core demand to the steam power of 3500MW
+# Puissance nucléaire initiale = demande vapeur
+core.set_power(3500.0e6)
 
-core.set_power(3500.0E6)  # set core power equal to steam demand
+# Réactivité initiale nulle
+core.set_rho(0.0)
 
-core.set_rho(0.0)  # set rho (only do set_rho() once or it gets confused)
+# Équilibrage initial du système (régime permanent)
+core.settle()
 
-core.settle()  # settle to equilibrium
+# Simulation d’amorçage de 30 secondes
+core.simulate(duration=30, time_step=0.1)
 
-core.simulate(duration=30, time_step=0.1)  # 30 second lead time to start graph
+# Insertion ponctuelle de réactivité (≃ +100 pcm)
+# On n'intervient plus ensuite : seule la température influence la suite
+core.add_rho(100e-5)
 
-"""Let's suppose we raise the control rods and inject some reactivity without
-changing the steam demand. We should see a self correcting power transient,
-self-limited by a change in temperature. This means that operationally the rods
-can be used to control core temperature, rather than power."""
-core.add_rho(1E-3)
-core.simulate(duration=100, time_step=0.1)  # 5mins to establish some equilibrium
+# Simulation de 100 secondes pour observer la réponse transitoire
+core.simulate(duration=100, time_step=0.1)
 
-core.plot_overview()  # plot all the graphs in one figure
+# Visualisation des grandeurs physiques : puissance, température, réactivité, etc.
+core.plot_overview()

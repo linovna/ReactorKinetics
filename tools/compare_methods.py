@@ -4,7 +4,7 @@ import numpy as np
 
 from reactor_classes.reactor import Reactor
 
-def compare_methods(time_step=0.1):
+def compare_methods(time_step=0.1, duration=250, demand_change=500e6):
     # Initialisation des deux réacteurs
     reactor_euler = Reactor(method='Explicit_Euler')
     reactor_rk4 = Reactor(method='RK4')
@@ -14,8 +14,8 @@ def compare_methods(time_step=0.1):
         core.set_default_params()
         core.settle()  # Mise en régime permanent
         core.simulate(duration=30, time_step=time_step)
-        core.configure(demand=4000e6)
-        core.simulate(duration=250, time_step=time_step)
+        core.add_demand(demand=demand_change)
+        core.simulate(duration=duration, time_step=time_step)
 
     run_sequence(reactor_euler)
     run_sequence(reactor_rk4)
