@@ -15,7 +15,7 @@ Scénario :
 
 from reactor_classes.reactor import Reactor
 
-# Création d’un cœur de réacteur
+# Création d'un cœur de réacteur
 core = Reactor()
 
 # Température initiale du cœur (isotherme) à 300 °C
@@ -43,7 +43,7 @@ core.set_rho(0.0)
 # Équilibrage initial du système (régime permanent)
 core.settle()
 
-# Simulation d’amorçage de 30 secondes
+# Simulation d'amorçage de 30 secondes
 core.simulate(duration=30, time_step=0.1)
 
 # Insertion ponctuelle de réactivité (≃ +100 pcm)

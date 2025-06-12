@@ -1,8 +1,8 @@
 # 🚀 ReactorKinetics
 
-**ReactorKinetics** est un simulateur pédagogique de la cinétique d’un réacteur nucléaire à l’aide des équations de Nordheim.
+**ReactorKinetics** est un simulateur pédagogique de la cinétique d'un réacteur nucléaire à l'aide des équations de Nordheim.
 
-Le programme modélise l’évolution de la puissance neutronique, des concentrations en précurseurs de neutrons retardés, et intègre des effets thermiques comme le retour Doppler. Il s’appuie sur différentes méthodes numériques (Euler explicite, Runge-Kutta 4ᵉ ordre) pour l’intégration temporelle des équations différentielles.
+Le programme modélise l'évolution de la puissance neutronique, des concentrations en précurseurs de neutrons retardés, et intègre des effets thermiques comme le retour Doppler. Il s'appuie sur différentes méthodes numériques (Euler explicite, Runge-Kutta 4ᵉ ordre) pour l'intégration temporelle des équations différentielles.
 
 Pour modéliser l'évolution de la température, on prend en compte la puissance du réacteur, la demande en vapeur du coeur représentant la chaleur évacuée à chaque instant et la capcité thermique de celui-ci.
 L'effet Doppler dépend ensuite directement de la température du coeur.
@@ -17,12 +17,12 @@ Installe les dépendances suivantes (via pip) :
 pip install numpy matplotlib pandas scipy
 ```
 
-Les bibliothèques suivantes font partie de la bibliothèque standard de Python et ne nécessitent pas d’installation :
+Les bibliothèques suivantes font partie de la bibliothèque standard de Python et ne nécessitent pas d'installation :
 
 - `collections`
 - `time`
 
-Assure-toi d’utiliser **Python 3.8 ou supérieur**.
+Assure-toi d'utiliser **Python 3.8 ou supérieur**.
 
 ## 🧠 Structure du projet
 
@@ -31,15 +31,15 @@ Assure-toi d’utiliser **Python 3.8 ou supérieur**.
 ├── reactor_classes/               # Modules principaux de simulation
 │   ├── reactor_model.py           # Modèle mathématique (cinétique ponctuelle)
 │   ├── reactor_constants.py       # Constantes physiques (groupes β et λ)
-│   ├── reactor_state.py           # Représentation de l’état dynamique du cœur
+│   ├── reactor_state.py           # Représentation de l'état dynamique du cœur
 │   ├── reactor_monitoring.py      # Enregistrement des données et visualisation
-│   ├── reactor_solver.py          # Méthode d’intégration + logique de simulation
+│   ├── reactor_solver.py          # Méthode d'intégration + logique de simulation
 │   └── reactor.py                 # Classe principale Reactor (interface utilisateur)
 │
 ├── numerical_methods/             # Méthodes numériques pour l'intégration
 │   ├── setup.py                   # Choix de la méthode numérique
-│   ├── euler_explicit.py          # Méthode d’Euler explicite
-│   └── runge_kutta_4th_order.py   # Méthode de Runge-Kutta d’ordre 4
+│   ├── euler_explicit.py          # Méthode d'Euler explicite
+│   └── runge_kutta_4th_order.py   # Méthode de Runge-Kutta d'ordre 4
 │
 ├── tools/                         # Fonctions utilitaires
 │   ├── batch_doubling_tests.py    # Test groupé de doublement de puissance
@@ -81,7 +81,7 @@ python test2_nouvel_eq_thermique
 
 Echange réactivité <-> température
 
-Ajoute l’effet Doppler et permet d’étudier l’auto-stabilisation de la puissance après une augmentation de réactivité.
+Ajoute l'effet Doppler et permet d'étudier l'auto-stabilisation de la puissance après une augmentation de réactivité.
 Contrairement au test 1, on ne réinsert pas la barre de controle : on utilise l'effet Doppler pour stabiliser la r€activité.
 
 La puissance subit un pic momentané avant de revenir à sa valeur initiale tandis que la température augmente durablement.
@@ -123,9 +123,9 @@ Compare les temps de doublement mesurés à des valeurs attendues et affiche les
 Deux méthodes sont implémentées :
 
 - **Euler explicite** (`ExplicitEulerMethod`) : méthode simple et rapide, mais peu adaptée aux systèmes raides.
-- **Runge-Kutta d’ordre 4** (`RK4`) : méthode plus précise, adaptée aux systèmes raides et simulations longues.
+- **Runge-Kutta d'ordre 4** (`RK4`) : méthode plus précise, adaptée aux systèmes raides et simulations longues.
 
-Le choix se fait via le paramètre `method` lors de la création d’un objet `Reactor` :
+Le choix se fait via le paramètre `method` lors de la création d'un objet `Reactor` :
 
 ```python
 reactor = Reactor(method="RK4")
