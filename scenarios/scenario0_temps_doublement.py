@@ -2,10 +2,10 @@ import pandas as pd
 
 from tools.unit_doubling_test import run_doubling_test
 from tools.batch_doubling_tests import run_batch_doubling_tests
-from tools.camparison_doubling import draw_comparison_doubling_time
+from tools.comparison_doubling import draw_comparison_doubling_time
 
 '''
-Le test du temps de doublement neutronique est indispenable pour confronter notre modèle de réacteur à des données expérimentales fiables.
+Le test du temps de doublement neutronique est indispensable pour confronter notre modèle de réacteur à des données expérimentales fiables.
 Il permet de valider la précision de notre simulation en comparant les temps de doublement mesurés avec les valeurs attendues fournies par EDF.
 
 Il se base sur l'injection d'une réactivité fixe (assimilable à un mouvement de barres de controle) dans un réacteur en régime permanent, suivie de la mesure du temps nécessaire pour que la puissance double.
